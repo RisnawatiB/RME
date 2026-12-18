@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#155eef">
+  <meta name="description" content="Dashboard RME RisnawatiB — demo formulir dan pencatatan data pasien.">
+  <title>RME — RisnawatiB</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --blue-950: #102a56;
+      --blue-900: #173b78;
+      --blue-800: #194fb4;
+      --blue-700: #155eef;
+      --blue-600: #2970ff;
+      --blue-100: #eaf1ff;
+      --blue-50: #f5f8ff;
+      --ink: #172b4d;
+      --muted: #718198;
+      --line: #e7edf5;
+      --surface: #ffffff;
+      --canvas: #f6f8fc;
+      --green: #15966a;
+      --shadow: 0 8px 26px rgba(27, 55, 100, .06);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 14px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 252px minmax(0, 1fr); }
+    .sidebar { display: flex; flex-direction: column; padding: 27px 18px 20px; background: var(--blue-950); color: #fff; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 32px; }
+    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: #fff; color: var(--blue-700); font-size: 21px; font-weight: 800; }
+    .brand-name { font-size: 16px; font-weight: 750; letter-spacing: -.3px; }
+    .brand-subtitle { margin-top: 3px; color: #a9bee5; font-size: 11px; }
+    .nav-label { padding: 0 12px 10px; color: #829bc6; font-size: 10px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
+    .side-nav { display: grid; gap: 6px; }
+    .nav-link { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 0; border-radius: 9px; color: #c4d2ec; background: transparent; text-align: left; transition: .18s ease; }
+    .nav-link:hover { background: rgba(255,255,255,.08); color: #fff; }
+    .nav-link.active { background: #2866d7; color: #fff; box-shadow: 0 5px 14px rgba(0,0,0,.12); }
+    .nav-icon { width: 19px; height: 19px; display: grid; place-items: center; font-size: 17px; }
+    .nav-count { margin-left: auto; min-width: 24px; padding: 3px 7px; border-radius: 20px; background: rgba(255,255,255,.13); text-align: center; font-size: 11px; }
+    .sidebar-bottom { margin-top: auto; }
+    .help-card { padding: 15px; border: 1px solid rgba(255,255,255,.13); border-radius: 12px; background: rgba(255,255,255,.06); }
+    .help-card strong { display: block; margin-bottom: 6px; font-size: 12px; }
+    .help-card p { margin: 0; color: #a9bee5; font-size: 11px; line-height: 1.6; }
+    .profile { display: flex; align-items: center; gap: 10px; padding: 18px 8px 0; }
+    .avatar { width: 34px; height: 34px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 50%; background: #c8dcff; color: #144da9; font-size: 12px; font-weight: 800; }
+    .profile-name { font-size: 12px; font-weight: 700; }
+    .profile-role { margin-top: 3px; color: #a9bee5; font-size: 10px; }
+    .workspace { min-width: 0; }
+    .topbar { height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 38px; border-bottom: 1px solid var(--line); background: #fff; }
+    .breadcrumb { color: var(--muted); font-size: 12px; }
+    .breadcrumb b { color: var(--ink); font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .today-pill { padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: #536780; font-size: 11px; }
+    .mobile-brand { display: none; align-items: center; gap: 9px; font-weight: 750; }
+    .mobile-brand .brand-mark { width: 32px; height: 32px; border-radius: 10px; font-size: 17px; }
+    .content { width: min(1190px, 100%); margin: 0 auto; padding: 31px 38px 48px; }
+    .page-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 24px; }
+    .eyebrow { margin-bottom: 7px; color: var(--blue-700); font-size: 11px; font-weight: 750; letter-spacing: .7px; text-transform: uppercase; }
+    h1 { margin: 0; color: var(--blue-950); font-size: clamp(23px, 3vw, 29px); letter-spacing: -.8px; }
+    .heading-copy { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 15px; border: 1px solid transparent; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; transition: .15s ease; }
+    .button-primary { background: var(--blue-700); color: #fff; box-shadow: 0 4px 10px rgba(21,94,239,.16); }
+    .button-primary:hover { background: var(--blue-800); transform: translateY(-1px); }
+    .button-secondary { border-color: #dce5f1; background: #fff; color: #536780; }
+    .button-secondary:hover { border-color: #aabbd3; background: #fafcff; }
+    .welcome-banner { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 22px; min-height: 150px; margin-bottom: 22px; padding: 26px 30px; border-radius: 14px; background: linear-gradient(110deg, #155eef 0%, #2878f0 56%, #4b9bff 100%); color: #fff; box-shadow: 0 10px 24px rgba(34,107,225,.16); }
+    .welcome-banner::after { position: absolute; top: -90px; right: 15%; width: 280px; height: 280px; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; box-shadow: 0 0 0 36px rgba(255,255,255,.04), 0 0 0 74px rgba(255,255,255,.035); content: ""; }
+    .welcome-content { position: relative; z-index: 1; max-width: 620px; }
+    .welcome-content .eyebrow { color: #d6e5ff; }
+    .welcome-content h2 { margin: 0; font-size: 21px; letter-spacing: -.3px; }
+    .welcome-content p { max-width: 570px; margin: 8px 0 0; color: #e4edff; font-size: 12px; line-height: 1.65; }
+    .welcome-symbol { position: relative; z-index: 1; width: 78px; height: 78px; display: grid; place-items: center; flex: 0 0 auto; border: 1px solid rgba(255,255,255,.25); border-radius: 23px; background: rgba(255,255,255,.13); font-size: 37px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 15px; margin-bottom: 22px; }
+    .stat-card, .panel { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
+    .stat-card { min-height: 119px; padding: 17px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 11px; }
+    .stat-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: var(--blue-50); color: var(--blue-700); font-size: 16px; }
+    .stat-value { margin-top: 13px; color: var(--blue-950); font-size: 24px; font-weight: 760; letter-spacing: -.8px; }
+    .stat-note { margin-top: 2px; color: #8a99ac; font-size: 10px; }
+    .panel { overflow: hidden; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 20px; border-bottom: 1px solid var(--line); }
+    .panel-title { margin: 0; color: var(--blue-950); font-size: 14px; font-weight: 730; }
+    .panel-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .text-button { padding: 6px 0; border: 0; background: transparent; color: var(--blue-700); font-size: 11px; font-weight: 700; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th { padding: 12px 20px; background: #fbfcfe; color: #8795a8; font-size: 10px; font-weight: 700; letter-spacing: .35px; text-transform: uppercase; }
+    td { padding: 14px 20px; border-top: 1px solid #f0f3f8; color: #536780; font-size: 11px; }
+    .patient-cell { display: flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 650; }
+    .patient-avatar { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 9px; background: var(--blue-100); color: var(--blue-800); font-size: 10px; font-weight: 750; }
+    .empty-state { padding: 38px 20px; color: var(--muted); text-align: center; }
+    .empty-icon { width: 46px; height: 46px; display: grid; place-items: center; margin: 0 auto 10px; border-radius: 14px; background: var(--blue-50); color: var(--blue-700); font-size: 22px; }
+    .empty-state strong { display: block; margin-bottom: 5px; color: var(--ink); font-size: 12px; }
+    .empty-state span { font-size: 11px; }
+    .page-grid { display: grid; grid-template-columns: minmax(0,1fr) 280px; align-items: start; gap: 18px; }
+    .form-panel { padding: 21px; }
+    .form-section-title { margin: 1px 0 17px; color: var(--blue-950); font-size: 13px; font-weight: 730; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 15px 16px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { display: block; margin-bottom: 7px; color: #3d5069; font-size: 11px; font-weight: 680; }
+    .required { color: #e34f65; }
+    .field input, .field select, .field textarea, .search-input { width: 100%; min-height: 41px; padding: 10px 11px; border: 1px solid #dfe6ef; border-radius: 7px; outline: 0; background: #fff; color: var(--ink); font-size: 12px; transition: border-color .15s, box-shadow .15s; }
+    .field input:focus, .field select:focus, .field textarea:focus, .search-input:focus { border-color: #80aaff; box-shadow: 0 0 0 3px rgba(21,94,239,.09); }
+    .field textarea { min-height: 91px; resize: vertical; }
+    .field input::placeholder, .field textarea::placeholder, .search-input::placeholder { color: #a4afbd; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; padding-top: 17px; border-top: 1px solid var(--line); }
+    .notice-card { padding: 17px; border: 1px solid #d9e7ff; border-radius: 11px; background: #f0f6ff; }
+    .notice-card h3 { margin: 0 0 8px; color: var(--blue-900); font-size: 12px; }
+    .notice-card p { margin: 0; color: #5b7090; font-size: 11px; line-height: 1.65; }
+    .notice-icon { margin-bottom: 11px; font-size: 20px; }
+    .tips-card { margin-top: 13px; padding: 16px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
+    .tips-card h3 { margin: 0 0 10px; font-size: 12px; }
+    .tips-card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.7; }
+    .list-toolbar { display: flex; align-items: center; gap: 10px; }
+    .search-wrap { position: relative; width: min(280px, 100%); }
+    .search-wrap span { position: absolute; top: 50%; left: 11px; color: #8795a8; transform: translateY(-50%); }
+    .search-input { min-height: 37px; padding: 8px 10px 8px 32px; }
+    .table-foot { padding: 12px 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 5; max-width: calc(100vw - 32px); padding: 13px 17px; border-radius: 9px; background: #123b70; color: #fff; box-shadow: 0 8px 25px rgba(16,42,86,.2); font-size: 12px; opacity: 0; pointer-events: none; transform: translateY(10px); transition: .2s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+    @media (max-width: 1020px) {
+      .app-shell { grid-template-columns: 220px minmax(0,1fr); }
+      .topbar { padding: 0 25px; }
+      .content { padding: 26px 25px 40px; }
+      .stat-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .page-grid { grid-template-columns: minmax(0,1fr) 240px; }
+    }
+    @media (max-width: 760px) {
+      .app-shell { display: block; }
+      .sidebar { position: sticky; top: 0; z-index: 4; display: block; padding: 11px 15px 9px; box-shadow: 0 3px 12px rgba(16,42,86,.12); }
+      .brand, .nav-label, .sidebar-bottom { display: none; }
+      .side-nav { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+      .side-nav::-webkit-scrollbar { display: none; }
+      .nav-link { width: auto; flex: 0 0 auto; gap: 7px; padding: 9px 11px; font-size: 11px; }
+      .nav-icon { font-size: 15px; }
+      .nav-count { min-width: 20px; padding: 2px 6px; }
+      .topbar { height: 58px; padding: 0 17px; }
+      .mobile-brand { display: flex; }
+      .breadcrumb { display: none; }
+      .today-pill { padding: 7px 9px; font-size: 10px; }
+      .top-actions .avatar { width: 30px; height: 30px; }
+      .content { padding: 23px 16px 35px; }
+      .welcome-banner { min-height: 140px; padding: 21px; }
+      .welcome-symbol { width: 57px; height: 57px; border-radius: 17px; font-size: 28px; }
+      .welcome-content h2 { font-size: 18px; }
+      .page-grid { grid-template-columns: 1fr; }
+      .side-notices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+      .tips-card { margin-top: 0; }
+    }
+    @media (max-width: 500px) {
+      .page-heading { align-items: flex-start; }
+      .page-heading > .button { min-height: 36px; padding: 0 10px; font-size: 10px; }
+      .heading-copy { font-size: 12px; }
+      .stat-grid { gap: 10px; }
+      .stat-card { min-height: 106px; padding: 13px; }
+      .stat-top { align-items: flex-start; font-size: 10px; }
+      .stat-icon { width: 28px; height: 28px; font-size: 14px; }
+      .stat-value { margin-top: 10px; font-size: 21px; }
+      .welcome-banner { align-items: flex-start; padding: 19px 17px; }
+      .welcome-symbol { width: 43px; height: 43px; border-radius: 13px; font-size: 22px; }
+      .welcome-content p { font-size: 11px; }
+      .panel-header { padding: 15px; }
+      th, td { padding-right: 14px; padding-left: 14px; }
+      .form-panel { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; gap: 13px; }
+      .field.full { grid-column: auto; }
+      .side-notices { grid-template-columns: 1fr; }
+      .list-toolbar { width: 100%; }
+      .search-wrap { width: 100%; }
+      .page-heading:has(.list-toolbar) { display: block; }
+      .page-heading .list-toolbar { margin-top: 14px; }
+      .form-actions .button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✚</div>
+        <div><div class="brand-name">RME RisnawatiB</div><div class="brand-subtitle">Rekam Medis Elektronik</div></div>
+      </div>
+      <div class="nav-label">Menu utama</div>
+      <nav class="side-nav" id="main-nav" aria-label="Menu utama"></nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><strong>Mode demonstrasi</strong><p>Data hanya tersimpan sementara di halaman ini dan akan hilang saat dimuat ulang.</p></div>
+        <div class="profile"><div class="avatar" aria-hidden="true">RB</div><div><div class="profile-name">RisnawatiB</div><div class="profile-role">Administrator</div></div></div>
+      </div>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="mobile-brand"><div class="brand-mark" aria-hidden="true">✚</div><span>RME RisnawatiB</span></div>
+        <div class="breadcrumb" id="breadcrumb">Beranda <span> / </span> <b>Ringkasan</b></div>
+        <div class="top-actions"><div class="today-pill" id="today-label"></div><div class="avatar" aria-label="Profil RisnawatiB">RB</div></div>
+      </header>
+      <main class="content" id="main-content">
+        <section id="dashboard-page">
+          <div class="page-heading"><div><div class="eyebrow">Ringkasan layanan</div><h1>Selamat datang, RisnawatiB</h1><p class="heading-copy">Pantau ringkasan pendaftaran dan kelola data pasien dari satu tempat.</p></div><button class="button button-primary" type="button" data-go="form"><span aria-hidden="true">＋</span> Pasien baru</button></div>
+          <div class="welcome-banner"><div class="welcome-content"><div class="eyebrow">RME · Dashboard</div><h2>Pelayanan yang lebih teratur, dimulai di sini.</h2><p>Gunakan formulir digital ini sebagai demo antarmuka pencatatan. Pastikan data pasien sungguhan hanya dikelola di sistem yang aman dan berizin.</p></div><div class="welcome-symbol" aria-hidden="true">✚</div></div>
+          <div class="stat-grid" aria-label="Statistik pasien">
+            <article class="stat-card"><div class="stat-top"><span>Total pasien sesi ini</span><span class="stat-icon" aria-hidden="true">♙</span></div><div class="stat-value" id="stat-total">0</div><div class="stat-note">Data sementara di halaman ini</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Pendaftaran hari ini</span><span class="stat-icon" aria-hidden="true">▣</span></div><div class="stat-value" id="stat-today">0</div><div class="stat-note">Berdasarkan tanggal kunjungan</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Poli terdaftar</span><span class="stat-icon" aria-hidden="true">✚</span></div><div class="stat-value" id="stat-clinics">0</div><div class="stat-note">Poli unik dalam sesi ini</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Status sistem</span><span class="stat-icon" aria-hidden="true">◉</span></div><div class="stat-value" style="font-size:17px;color:var(--green)">Demo</div><div class="stat-note">Tidak terhubung ke server</div></article>
+          </div>
+          <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Pendaftaran terbaru</h2><p class="panel-subtitle">Data yang ditambahkan selama halaman ini terbuka.</p></div><button class="text-button" type="button" data-go="patients">Lihat semua →</button></div><div class="table-wrap"><table><thead><tr><th>Nama pasien</th><th>Tanggal kunjungan</th><th>Poli tujuan</th><th>Jenis kelamin</th></tr></thead><tbody id="recent-rows"></tbody></table><div class="empty-state" id="recent-empty"><div class="empty-icon" aria-hidden="true">♙</div><strong>Belum ada data pasien</strong><span>Mulai dengan menambahkan pendaftaran baru.</span></div></div></section>
+        </section>
+        <section id="form-page" class="hidden">
+          <div class="page-heading"><div><div class="eyebrow">Pendaftaran pasien</div><h1>Formulir data pasien</h1><p class="heading-copy">Lengkapi informasi dasar untuk membuat data pendaftaran baru.</p></div></div>
+          <div class="page-grid">
+            <section class="panel form-panel">
+              <form id="patient-form">
+                <h2 class="form-section-title">Informasi pasien</h2>
+                <div class="form-grid">
+                  <div class="field full"><label for="patient-name">Nama lengkap <span class="required">*</span></label><input id="patient-name" name="name" type="text" autocomplete="name" maxlength="100" placeholder="Masukkan nama lengkap" required></div>
+                  <div class="field"><label for="birth-date">Tanggal lahir <span class="required">*</span></label><input id="birth-date" name="birthDate" type="date" required></div>
+                  <div class="field"><label for="gender">Jenis kelamin <span class="required">*</span></label><select id="gender" name="gender" required><option value="">Pilih jenis kelamin</option><option value="Perempuan">Perempuan</option><option value="Laki-laki">Laki-laki</option><option value="Tidak disebutkan">Tidak disebutkan</option></select></div>
+                  <div class="field"><label for="phone">Nomor telepon <span class="required">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 081234567890" required></div>
+                  <div class="field"><label for="visit-date">Tanggal kunjungan <span class="required">*</span></label><input id="visit-date" name="visitDate" type="date" required></div>
+                  <div class="field"><label for="clinic">Poli tujuan <span class="required">*</span></label><select id="clinic" name="clinic" required><option value="">Pilih poli</option><option>Poli Umum</option><option>Poli Gigi</option><option>Poli Anak</option><option>Poli Kandungan</option><option>Poli Penyakit Dalam</option><option>Poli lainnya</option></select></div>
+                  <div class="field full"><label for="complaint">Keluhan utama</label><textarea id="complaint" name="complaint" maxlength="500" placeholder="Tuliskan keluhan secara singkat (opsional)"></textarea></div>
+                </div>
+                <div class="form-actions"><button class="button button-secondary" type="reset">Kosongkan</button><button class="button button-primary" type="submit"><span aria-hidden="true">＋</span> Simpan data</button></div>
+              </form>
+            </section>
+            <aside class="side-notices"><div class="notice-card"><div class="notice-icon" aria-hidden="true">🔒</div><h3>Privasi data</h3><p>Ini hanya demo front-end. Data tidak dikirim atau disimpan ke server maupun browser, dan akan hilang saat halaman dimuat ulang.</p></div><div class="tips-card"><h3>Catatan penggunaan</h3><p>Jangan masukkan informasi pasien sungguhan. Untuk penggunaan nyata, perlukan sistem backend yang aman, kontrol akses, dan perlindungan data sesuai kebijakan yang berlaku.</p></div></aside>
+          </div>
+        </section>
+        <section id="patients-page" class="hidden">
+          <div class="page-heading"><div><div class="eyebrow">Daftar pendaftaran</div><h1>Data pasien</h1><p class="heading-copy">Daftar sementara pasien yang ditambahkan pada sesi halaman ini.</p></div><div class="list-toolbar"><label class="search-wrap"><span aria-hidden="true">⌕</span><input id="patient-search" class="search-input" type="search" placeholder="Cari nama atau poli..." aria-label="Cari nama atau poli"></label><button class="button button-primary" type="button" data-go="form">＋ Tambah</button></div></div>
+          <section class="panel"><div class="panel-header"><div><h2 class="panel-title">Semua pendaftaran</h2><p class="panel-subtitle" id="patient-count">0 data</p></div></div><div class="table-wrap"><table><thead><tr><th>Nama pasien</th><th>Tanggal lahir</th><th>Telepon</th><th>Tanggal kunjungan</th><th>Poli tujuan</th><th>Jenis kelamin</th></tr></thead><tbody id="patient-rows"></tbody></table><div class="empty-state" id="patients-empty"><div class="empty-icon" aria-hidden="true">▤</div><strong id="patients-empty-title">Belum ada data pasien</strong><span id="patients-empty-copy">Tambahkan pendaftaran untuk melihatnya di sini.</span></div></div><div class="table-foot">Data pada daftar ini bersifat sementara dan hanya tersedia selama halaman terbuka.</div></section>
+        </section>
+      </main>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      'use strict';
+
+      const patients = [];
+      const pageNames = { dashboard: 'Ringkasan', form: 'Formulir pasien', patients: 'Data pasien' };
+      const navItems = [
+        { id: 'dashboard', label: 'Ringkasan', icon: '▦' },
+        { id: 'form', label: 'Formulir pasien', icon: '＋' },
+        { id: 'patients', label: 'Data pasien', icon: '♙', count: true }
+      ];
+      const nav = document.getElementById('main-nav');
+      const pages = {
+        dashboard: document.getElementById('dashboard-page'),
+        form: document.getElementById('form-page'),
+        patients: document.getElementById('patients-page')
+      };
+      const form = document.getElementById('patient-form');
+      const toast = document.getElementById('toast');
+      let toastTimer;
+
+      function createNav() {
+        navItems.forEach((item) => {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'nav-link';
+          button.dataset.go = item.id;
+          button.setAttribute('aria-current', 'false');
+          const icon = document.createElement('span');
+          icon.className = 'nav-icon';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = item.icon;
+          const label = document.createElement('span');
+          label.textContent = item.label;
+          button.append(icon, label);
+          if (item.count) {
+            const count = document.createElement('span');
+            count.className = 'nav-count';
+            count.id = 'nav-patient-count';
+            count.textContent = '0';
+            button.append(count);
+          }
+          nav.append(button);
+        });
+      }
+
+      function goTo(page) {
+        if (!Object.hasOwn(pages, page)) return;
+        Object.entries(pages).forEach(([name, element]) => element.classList.toggle('hidden', name !== page));
+        document.querySelectorAll('.nav-link').forEach((button) => {
+          const active = button.dataset.go === page;
+          button.classList.toggle('active', active);
+          button.setAttribute('aria-current', active ? 'page' : 'false');
+        });
+        document.getElementById('breadcrumb').innerHTML = `Beranda <span> / </span> <b>${pageNames[page]}</b>`;
+        if (page === 'patients') renderPatients();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function dateLabel(value) {
+        if (!value) return '—';
+        return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(`${value}T00:00:00`));
+      }
+
+      function initials(name) {
+        return name.trim().split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join('').toUpperCase();
+      }
+
+      function makeCell(text) {
+        const cell = document.createElement('td');
+        cell.textContent = text || '—';
+        return cell;
+      }
+
+      function makePatientCell(name) {
+        const cell = document.createElement('td');
+        const wrapper = document.createElement('div');
+        wrapper.className = 'patient-cell';
+        const avatar = document.createElement('span');
+        avatar.className = 'patient-avatar';
+        avatar.setAttribute('aria-hidden', 'true');
+        avatar.textContent = initials(name);
+        const label = document.createElement('span');
+        label.textContent = name;
+        wrapper.append(avatar, label);
+        cell.append(wrapper);
+        return cell;
+      }
+
+      function makeEmptyState(iconText, titleText, descriptionText) {
+        const box = document.createElement('div');
+        box.className = 'empty-state';
+        const icon = document.createElement('div');
+        icon.className = 'empty-icon';
+        icon.setAttribute('aria-hidden', 'true');
+        icon.textContent = iconText;
+        const title = document.createElement('strong');
+        title.textContent = titleText;
+        const description = document.createElement('span');
+        description.textContent = descriptionText;
+        box.append(icon, title, description);
+        return box;
+      }
+
+      function renderDashboard() {
+        const today = new Date().toISOString().slice(0, 10);
+        document.getElementById('stat-total').textContent = String(patients.length);
+        document.getElementById('stat-today').textContent = String(patients.filter((patient) => patient.visitDate === today).length);
+        document.getElementById('stat-clinics').textContent = String(new Set(patients.map((patient) => patient.clinic)).size);
+        document.getElementById('nav-patient-count').textContent = String(patients.length);
+
+        const rows = document.getElementById('recent-rows');
+        rows.replaceChildren();
+        const recent = [...patients].sort((a, b) => b.createdAt - a.createdAt).slice(0, 5);
+        document.getElementById('recent-empty').classList.toggle('hidden', recent.length > 0);
+        recent.forEach((patient) => {
+          const row = document.createElement('tr');
+          row.append(makePatientCell(patient.name), makeCell(dateLabel(patient.visitDate)), makeCell(patient.clinic), makeCell(patient.gender));
+          rows.append(row);
+        });
+      }
+
+      function renderPatients() {
+        const query = document.getElementById('patient-search').value.trim().toLocaleLowerCase('id-ID');
+        const filtered = patients.filter((patient) => `${patient.name} ${patient.clinic}`.toLocaleLowerCase('id-ID').includes(query));
+        const rows = document.getElementById('patient-rows');
+        rows.replaceChildren();
+        filtered.forEach((patient) => {
+          const row = document.createElement('tr');
+          row.append(makePatientCell(patient.name), makeCell(dateLabel(patient.birthDate)), makeCell(patient.phone), makeCell(dateLabel(patient.visitDate)), makeCell(patient.clinic), makeCell(patient.gender));
+          rows.append(row);
+        });
+        document.getElementById('patient-count').textContent = `${filtered.length} dari ${patients.length} data`;
+        document.getElementById('patients-empty').classList.toggle('hidden', filtered.length > 0);
+        document.getElementById('patients-empty-title').textContent = patients.length > 0 ? 'Data tidak ditemukan' : 'Belum ada data pasien';
+        document.getElementById('patients-empty-copy').textContent = patients.length > 0 ? 'Coba kata kunci nama atau poli yang berbeda.' : 'Tambahkan pendaftaran untuk melihatnya di sini.';
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('show'), 3000);
+      }
+
+      createNav();
+      document.getElementById('today-label').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
+      document.getElementById('birth-date').max = new Date().toISOString().slice(0, 10);
+      document.getElementById('visit-date').value = new Date().toISOString().slice(0, 10);
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-go]');
+        if (button) goTo(button.dataset.go);
+      });
+      document.getElementById('patient-search').addEventListener('input', renderPatients);
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const data = new FormData(form);
+        const patient = {
+          name: String(data.get('name')).trim(),
+          birthDate: String(data.get('birthDate')),
+          gender: String(data.get('gender')),
+          phone: String(data.get('phone')).trim(),
+          visitDate: String(data.get('visitDate')),
+          clinic: String(data.get('clinic')),
+          complaint: String(data.get('complaint')).trim(),
+          createdAt: Date.now()
+        };
+        if (new Date(`${patient.birthDate}T00:00:00`) > new Date()) {
+          document.getElementById('birth-date').setCustomValidity('Tanggal lahir tidak boleh di masa depan.');
+          document.getElementById('birth-date').reportValidity();
+          document.getElementById('birth-date').setCustomValidity('');
+          return;
+        }
+        patients.unshift(patient);
+        form.reset();
+        document.getElementById('visit-date').value = new Date().toISOString().slice(0, 10);
+        renderDashboard();
+        renderPatients();
+        showToast('Data pendaftaran ditambahkan untuk sesi ini.');
+      });
+      form.addEventListener('reset', () => window.setTimeout(() => { document.getElementById('visit-date').value = new Date().toISOString().slice(0, 10); }, 0));
+      renderDashboard();
+      goTo('dashboard');
+    })();
+  </script>
+</body>
+</html>
